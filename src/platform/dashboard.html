@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ClawdBot Platform - Dashboard</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 2rem;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .header {
+      background: white;
+      border-radius: 12px;
+      padding: 2rem;
+      margin-bottom: 2rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    }
+
+    .header h1 {
+      color: #333;
+      margin-bottom: 0.5rem;
+    }
+
+    .header p {
+      color: #666;
+    }
+
+    .user-info {
+      background: #f7fafc;
+      padding: 1rem;
+      border-radius: 8px;
+      margin-top: 1rem;
+    }
+
+    .instances-section {
+      background: white;
+      border-radius: 12px;
+      padding: 2rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .section-header h2 {
+      color: #333;
+    }
+
+    .btn {
+      padding: 0.75rem 1.5rem;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.3s;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: #333;
+    }
+
+    .btn-secondary:hover {
+      background: #cbd5e0;
+    }
+
+    .instances-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+      gap: 1.5rem;
+      margin-top: 1.5rem;
+    }
+
+    .instance-card {
+      background: #f7fafc;
+      border-radius: 8px;
+      padding: 1.5rem;
+      border: 2px solid #e2e8f0;
+      transition: all 0.3s;
+    }
+
+    .instance-card:hover {
+      border-color: #667eea;
+      transform: translateY(-2px);
+    }
+
+    .instance-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: start;
+      margin-bottom: 1rem;
+    }
+
+    .instance-name {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: #333;
+    }
+
+    .status-badge {
+      padding: 0.25rem 0.75rem;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+
+    .status-running {
+      background: #c6f6d5;
+      color: #22543d;
+    }
+
+    .status-provisioning {
+      background: #feebc8;
+      color: #744210;
+    }
+
+    .status-stopped {
+      background: #e2e8f0;
+      color: #4a5568;
+    }
+
+    .status-failed {
+      background: #fed7d7;
+      color: #742a2a;
+    }
+
+    .instance-info {
+      margin: 1rem 0;
+    }
+
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      margin: 0.5rem 0;
+      font-size: 0.9rem;
+    }
+
+    .info-label {
+      color: #718096;
+    }
+
+    .info-value {
+      color: #333;
+      font-weight: 500;
+    }
+
+    .instance-actions {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 1rem;
+    }
+
+    .btn-small {
+      padding: 0.5rem 1rem;
+      font-size: 0.9rem;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 3rem;
+      color: #718096;
+    }
+
+    .empty-state-icon {
+      font-size: 4rem;
+      margin-bottom: 1rem;
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal.active {
+      display: flex;
+    }
+
+    .modal-content {
+      background: white;
+      border-radius: 12px;
+      padding: 2rem;
+      max-width: 500px;
+      width: 90%;
+    }
+
+    .modal-header {
+      margin-bottom: 1.5rem;
+    }
+
+    .modal-header h3 {
+      color: #333;
+      margin-bottom: 0.5rem;
+    }
+
+    .form-group {
+      margin-bottom: 1rem;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 0.5rem;
+      color: #333;
+      font-weight: 500;
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 0.75rem;
+      border: 2px solid #e2e8f0;
+      border-radius: 8px;
+      font-size: 1rem;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+
+    .loading {
+      display: inline-block;
+      width: 1rem;
+      height: 1rem;
+      border: 2px solid #f3f3f3;
+      border-top: 2px solid #667eea;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>🤖 ClawdBot Platform</h1>
+      <p>Manage your AI bot instances</p>
+      <div class="user-info" id="userInfo" style="display: none;">
+        <strong>Logged in as:</strong> <span id="userEmail"></span>
+      </div>
+    </div>
+
+    <div class="instances-section">
+      <div class="section-header">
+        <h2>My Instances</h2>
+        <button class="btn btn-primary" onclick="showCreateModal()">
+          + Create New Instance
+        </button>
+      </div>
+
+      <div id="instancesContainer">
+        <div class="empty-state">
+          <div class="empty-state-icon">🚀</div>
+          <h3>No instances yet</h3>
+          <p>Create your first ClawdBot instance to get started</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="createModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Create New Instance</h3>
+        <p>Deploy a new ClawdBot instance</p>
+      </div>
+
+      <form id="createForm">
+        <div class="form-group">
+          <label for="instanceName">Instance Name</label>
+          <input type="text" id="instanceName" required placeholder="my-clawdbot">
+        </div>
+
+        <div class="form-group">
+          <label for="vpsProvider">Deployment Type</label>
+          <select id="vpsProvider" required>
+            <option value="docker">Docker Container (Recommended)</option>
+            <option value="hetzner">Hetzner Cloud VPS</option>
+            <option value="digitalocean" disabled>DigitalOcean (Coming Soon)</option>
+            <option value="vultr" disabled>Vultr (Coming Soon)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="region">Region</label>
+          <select id="region">
+            <option value="us-west1">US West (Oregon)</option>
+            <option value="us-east1">US East (Virginia)</option>
+            <option value="eu-west1">Europe West (Ireland)</option>
+          </select>
+        </div>
+
+        <div class="modal-actions">
+          <button type="submit" class="btn btn-primary">Create Instance</button>
+          <button type="button" class="btn btn-secondary" onclick="hideCreateModal()">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = '/api';
+    let token = null;
+
+    function getToken() {
+      if (!token) {
+        const params = new URLSearchParams(window.location.search);
+        token = params.get('token') || localStorage.getItem('clawdbot_token');
+        if (token) {
+          localStorage.setItem('clawdbot_token', token);
+          window.history.replaceState({}, '', '/dashboard');
+        }
+      }
+      return token;
+    }
+
+    async function apiRequest(endpoint, options = {}) {
+      const token = getToken();
+      const headers = {
+        'Content-Type': 'application/json',
+        ...options.headers,
+      };
+
+      if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+      }
+
+      const response = await fetch(`${API_BASE}${endpoint}`, {
+        ...options,
+        headers,
+      });
+
+      if (!response.ok) {
+        throw new Error(`API request failed: ${response.statusText}`);
+      }
+
+      return response.json();
+    }
+
+    async function loadInstances() {
+      try {
+        const data = await apiRequest('/instances');
+        renderInstances(data.instances);
+      } catch (err) {
+        console.error('Failed to load instances:', err);
+        if (!getToken()) {
+          window.location.href = '/';
+        }
+      }
+    }
+
+    function renderInstances(instances) {
+      const container = document.getElementById('instancesContainer');
+
+      if (instances.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-state-icon">🚀</div>
+            <h3>No instances yet</h3>
+            <p>Create your first ClawdBot instance to get started</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = `
+        <div class="instances-grid">
+          ${instances.map(instance => `
+            <div class="instance-card">
+              <div class="instance-header">
+                <div class="instance-name">${instance.name}</div>
+                <div class="status-badge status-${instance.status}">${instance.status}</div>
+              </div>
+              <div class="instance-info">
+                <div class="info-row">
+                  <span class="info-label">Provider:</span>
+                  <span class="info-value">${instance.vpsProvider}</span>
+                </div>
+                <div class="info-row">
+                  <span class="info-label">Created:</span>
+                  <span class="info-value">${new Date(instance.createdAt).toLocaleDateString()}</span>
+                </div>
+                ${instance.domain ? `
+                <div class="info-row">
+                  <span class="info-label">Domain:</span>
+                  <span class="info-value">${instance.domain}</span>
+                </div>
+                ` : ''}
+              </div>
+              <div class="instance-actions">
+                ${instance.status === 'running' && instance.domain ? `
+                  <a href="${instance.domain}/openclaw" target="_blank" class="btn btn-primary btn-small">Open Control UI</a>
+                  <a href="${instance.domain}/setup" target="_blank" class="btn btn-secondary btn-small">Setup</a>
+                ` : `
+                  <button class="btn btn-secondary btn-small" onclick="refreshInstance('${instance.id}')">
+                    Refresh Status
+                  </button>
+                `}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    async function refreshInstance(instanceId) {
+      try {
+        await apiRequest(`/instances/${instanceId}/refresh`, { method: 'POST' });
+        await loadInstances();
+      } catch (err) {
+        console.error('Failed to refresh instance:', err);
+        alert('Failed to refresh instance status');
+      }
+    }
+
+    function showCreateModal() {
+      document.getElementById('createModal').classList.add('active');
+    }
+
+    function hideCreateModal() {
+      document.getElementById('createModal').classList.remove('active');
+      document.getElementById('createForm').reset();
+    }
+
+    document.getElementById('createForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const name = document.getElementById('instanceName').value;
+      const provider = document.getElementById('vpsProvider').value;
+      const region = document.getElementById('region').value;
+
+      try {
+        await apiRequest('/instances', {
+          method: 'POST',
+          body: JSON.stringify({ name, provider, region }),
+        });
+
+        hideCreateModal();
+        await loadInstances();
+        alert('Instance provisioning started! It may take a few minutes to become available.');
+      } catch (err) {
+        console.error('Failed to create instance:', err);
+        alert('Failed to create instance. Please try again.');
+      }
+    });
+
+    if (!getToken()) {
+      window.location.href = '/';
+    } else {
+      loadInstances();
+      setInterval(loadInstances, 30000);
+    }
+  </script>
+</body>
+</html>

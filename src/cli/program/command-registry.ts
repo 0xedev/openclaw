@@ -14,6 +14,7 @@ import { registerConfigureCommand } from "./register.configure.js";
 import { registerMaintenanceCommands } from "./register.maintenance.js";
 import { registerMessageCommands } from "./register.message.js";
 import { registerOnboardCommand } from "./register.onboard.js";
+import { registerPlatformCommand } from "./register.platform.js";
 import { registerSetupCommand } from "./register.setup.js";
 import { registerStatusHealthSessionsCommands } from "./register.status-health-sessions.js";
 import { registerSubCliCommands } from "./register.subclis.js";
@@ -128,6 +129,10 @@ export const commandRegistry: CommandRegistration[] = [
   {
     id: "config",
     register: ({ program }) => registerConfigCli(program),
+  },
+  {
+    id: "platform",
+    register: ({ program }) => registerPlatformCommand(program),
   },
   {
     id: "maintenance",
