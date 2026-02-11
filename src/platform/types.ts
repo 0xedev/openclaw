@@ -17,7 +17,7 @@ export type UserAccount = {
 
 export type InstanceStatus = "provisioning" | "running" | "stopped" | "failed" | "deleted";
 
-export type VpsProvider = "railway" | "northflank" | "fly" | "hetzner";
+export type VpsProvider = "docker" | "hetzner" | "digitalocean" | "vultr";
 
 export type ClawdBotInstance = {
   id: string;
@@ -73,13 +73,16 @@ export type PlatformConfig = {
     };
   };
   vps: {
-    railway?: {
-      apiToken: string;
-      templateId?: string;
+    docker?: {
+      host: string;
+      port?: number;
+      tlsCert?: string;
+      tlsKey?: string;
+      tlsCa?: string;
     };
-    northflank?: {
+    hetzner?: {
       apiToken: string;
-      stackId?: string;
+      sshKeyId?: string;
     };
   };
   jwt: {

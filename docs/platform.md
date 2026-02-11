@@ -11,9 +11,43 @@ The ClawdBot Managed Platform enables non-technical users to deploy and manage C
 The Managed Platform is a wrapper service that:
 
 - **Provides social authentication** (GitHub, Discord, Google)
-- **Automates VPS provisioning** on Railway, Northflank, or other providers
+- **Automates Docker container provisioning** on a shared VPS or dedicated servers
 - **Manages instance lifecycle** (create, monitor, delete)
 - **Offers a user dashboard** to view and control all your bot instances
+
+## Architecture
+
+The platform uses **Docker containers** to isolate each user's bot instance on a shared infrastructure:
+
+```
+┌─────────────────────────────────────────────┐
+│           Platform Server                    │
+│  ┌────────────────────────────────────────┐ │
+│  │ OAuth + JWT Auth                       │ │
+│  │ REST API + Dashboard                   │ │
+│  └────────────────────────────────────────┘ │
+└─────────────┬───────────────────────────────┘
+              │
+              ▼
+┌─────────────────────────────────────────────┐
+│           Docker Host (VPS)                  │
+│  ┌──────────┐  ┌──────────┐  ┌──────────┐  │
+│  │Container │  │Container │  │Container │  │
+│  │ User 1   │  │ User 2   │  │ User 3   │  │
+│  │ Bot      │  │ Bot      │  │ Bot      │  │
+│  └──────────┘  └──────────┘  └──────────┘  │
+│                                             │
+│  Resource limits: 512MB RAM, CPU shares    │
+│  Isolated networks, auto-restart           │
+└─────────────────────────────────────────────┘
+```
+
+**Benefits of this approach:**
+- ✅ Much cheaper than separate VPS per user
+- ✅ Easier to manage and scale
+- ✅ Better resource utilization
+- ✅ Isolated execution environment per user
+- ✅ Automatic restart policies
 
 ## Key Features
 
@@ -28,7 +62,7 @@ The Managed Platform is a wrapper service that:
 ### For Platform Operators
 
 - ✅ **OAuth Integration** - Built-in support for GitHub, Discord, Google
-- ✅ **VPS Automation** - Railway API integration (more providers coming)
+- ✅ **VPS Automation** - Docker container orchestration + Hetzner Cloud API
 - ✅ **JWT Authentication** - Secure API access for dashboard
 - ✅ **Instance Isolation** - Each user gets separate bot instances
 - ✅ **Simple Deployment** - Run as a standalone service
@@ -142,7 +176,7 @@ For Discord:
 ```bash
 export GITHUB_CLIENT_ID=<your-client-id>
 export GITHUB_CLIENT_SECRET=<your-client-secret>
-export RAILWAY_API_TOKEN=<your-railway-token>
+export DOCKER_HOST=tcp://localhost:2375
 ```
 
 4. **Start the Platform Server**
