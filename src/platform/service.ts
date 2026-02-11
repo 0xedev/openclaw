@@ -1,5 +1,5 @@
-import { randomBytes } from "node:crypto";
 import type { IncomingMessage, ServerResponse } from "node:http";
+import { randomBytes } from "node:crypto";
 import type { PlatformConfig, PlatformProvider, ProvisionRequest } from "./types.js";
 import { createOAuthProvider, generateOAuthState } from "./oauth.js";
 import { createProvisioner } from "./provisioner.js";
@@ -49,7 +49,9 @@ export class PlatformService {
     }
 
     const sessions = Array.from(this.store["oauthSessions"].values());
-    const session = sessions.find((s) => s.state === params.state && s.provider === params.provider);
+    const session = sessions.find(
+      (s) => s.state === params.state && s.provider === params.provider,
+    );
 
     if (!session) {
       throw new Error("Invalid OAuth state");
@@ -115,7 +117,7 @@ export class PlatformService {
   }
 
   async provisionInstance(request: ProvisionRequest) {
-    const vpsConfig = this.config.vps[request.vpsProvider];
+    const vpsConfig = this.config.vps[request.vpsProvider as keyof typeof this.config.vps];
     if (!vpsConfig) {
       throw new Error(`VPS provider ${request.vpsProvider} not configured`);
     }
@@ -158,7 +160,7 @@ export class PlatformService {
       throw new Error("Instance not found");
     }
 
-    const vpsConfig = this.config.vps[instance.vpsProvider];
+    const vpsConfig = this.config.vps[instance.vpsProvider as keyof typeof this.config.vps];
     if (!vpsConfig) {
       throw new Error(`VPS provider ${instance.vpsProvider} not configured`);
     }
@@ -185,6 +187,9 @@ export class PlatformService {
   }
 }
 
-export function createPlatformService(config: PlatformConfig, store: PlatformStore): PlatformService {
+export function createPlatformService(
+  config: PlatformConfig,
+  store: PlatformStore,
+): PlatformService {
   return new PlatformService(config, store);
 }
